@@ -2,9 +2,8 @@
 # exit on error
 set -o errexit
 
-# Установка обычных библиотек из requirements
+# 1. Установка обычных библиотек из requirements
 pip install -r requirements.txt
 
-# Установка браузеров Playwright и их системных зависимостей
+# 2. Установка только бинарника браузера (без системных зависимостей)
 playwright install chromium
-playwright install-deps chromium
