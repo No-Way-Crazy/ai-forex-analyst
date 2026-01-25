@@ -18,3 +18,7 @@ Analysis of major currency pair charts with TradingView using AI. The program op
 2. Install dependencies: `pip install -r requirements.txt`.
 3. Create a `.env` file with your `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`, and `GEMINI_API_KEY`.
 4. Run `python main.py`.
+
+## Deployment
+This project is configured for **Render.com**. 
+It includes a custom build script (`render-build.sh`) to install Google Chrome in the cloud environment.

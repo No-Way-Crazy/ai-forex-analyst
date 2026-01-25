@@ -33,6 +33,7 @@ async def get_multiple_screenshots(symbol):
     """Делает 3 скриншота для разных таймфреймов"""
     paths = []
     async with async_playwright() as p:
+        # headless=True обязателен для работы на сервере
         browser = await p.chromium.launch(headless=True)
         context = await browser.new_context(viewport={'width': 1280, 'height': 720})
 
@@ -41,8 +42,9 @@ async def get_multiple_screenshots(symbol):
             url = f"https://www.tradingview.com/chart/?symbol=FX:{symbol}&interval={interval}"
             print(f"📸 Скриншот {symbol} ТФ:{interval}...")
             try:
-                await page.goto(url, wait_until="networkidle", timeout=60000)
-                await asyncio.sleep(7)
+                # Увеличиваем таймаут для медленных серверов
+                await page.goto(url, wait_until="networkidle", timeout=90000)
+                await asyncio.sleep(10) # Даем графикам прогрузиться
                 path = f"{symbol}_{interval}.png"
                 await page.screenshot(path=path)
                 paths.append(path)
@@ -52,7 +54,6 @@ async def get_multiple_screenshots(symbol):
 
         await browser.close()
     return paths
-
 
 async def analyze_triple_charts(image_paths, symbol):
     """Отправляет 3 изображения в Gemini для комплексного анализа"""
