@@ -44,7 +44,7 @@ async def get_multiple_screenshots(symbol):
 
                 # --- БЛОК ОТДАЛЕНИЯ (SCROLL ZOOM) ---
                 await page.mouse.move(640, 360)  # Наводим в центр
-                for _ in range(4):  # 4 раза крутим колесико вниз
+                for _ in range(13):  # 4 раза крутим колесико вниз
                     await page.mouse.wheel(0, 500)
                     await asyncio.sleep(0.5)
                 # ------------------------------------
