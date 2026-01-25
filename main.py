@@ -23,9 +23,6 @@ client = genai.Client(api_key=API_KEY)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# Обновленные таймфреймы
-INTERVALS = ["15", "60", "240", "1D"]
-
 
 async def get_multiple_screenshots(symbol):
     paths = []
@@ -34,7 +31,7 @@ async def get_multiple_screenshots(symbol):
         browser = await p.chromium.launch(headless=True)
         context = await browser.new_context(viewport={'width': 1280, 'height': 720})
 
-        for interval in INTERVALS:
+        for interval in config.INTERVALS:
             page = await context.new_page()
             url = f"https://www.tradingview.com/chart/?symbol=FX:{symbol}&interval={interval}"
             print(f"📸 Обработка {symbol} ТФ:{interval}...")
@@ -44,7 +41,7 @@ async def get_multiple_screenshots(symbol):
 
                 # --- БЛОК ОТДАЛЕНИЯ (SCROLL ZOOM) ---
                 await page.mouse.move(640, 360)  # Наводим в центр
-                for _ in range(13):  # 4 раза крутим колесико вниз
+                for _ in range(15):
                     await page.mouse.wheel(0, 500)
                     await asyncio.sleep(0.5)
                 # ------------------------------------
@@ -70,23 +67,21 @@ async def analyze_charts(image_paths, symbol):
         f"Сегодня: {now.strftime('%Y-%m-%d %A')}.\n\n"
         "ПРОВЕДИ КОМПЛЕКСНЫЙ АНАЛИЗ:\n"
         "1. СТРУКТУРА: Сравни тренды на разных ТФ (мультитаймфреймовый анализ).\n"
-        "2. ПЛАН: Точка входа, SL, TP и расчет Risk/Reward.\n"
-        "3. ЗОНЫ: Найди ближайшие сильные уровни на 1D и 4H.\n"
-        "4. РИСКИ: Учитывай день недели (выходные/пятница) и время сделки.\n"
-        "5. ВЕРДИКТ: Дай точку входа (на 15м/1ч), SL и TP с учетом дневного запаса хода.\n\n"
+        "2. ЗОНЫ: Найди ближайшие сильные уровни на 1D и 4H.\n"
+        "3. РИСКИ: Учитывай день недели (выходные/пятница) и время сделки.\n"
+        "4. ВЕРДИКТ: Дай точку входа (на 15м/1ч), SL и TP с учетом дневного запаса хода, расчет Risk/Reward.\n\n"
         "Отвечай на русском языке. Ключевые параметры выделяй жирным."
     )
 
     try:
         # Используем актуальную модель
         response = client.models.generate_content(
-            model="gemini-2.0-flash-exp",
+            model="gemini-3.0-flash-preview",
             contents=[prompt, *images]
         )
-        # Проверка: если ответа нет, возвращаем строку, а не None
-        return response.text if response.text else "ИИ не смог подготовить ответ."
+        return response.text
     except Exception as e:
-        return f"Ошибка ИИ: {str(e)}"
+        return f"Ошибка ИИ: {e}"
 
 
 def get_main_menu():
@@ -100,7 +95,8 @@ def get_main_menu():
 
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
-    await message.answer("Выбери пару для анализа (15м, 1ч, 4ч, 1д):", reply_markup=get_main_menu())
+    await message.answer("Выбери пару для анализа (15м, 1ч, 4ч, 1д):",
+    reply_markup=get_main_menu())
 
 
 @dp.callback_query(F.data.startswith("analyze_"))
@@ -110,7 +106,7 @@ async def handle_analysis(callback: types.CallbackQuery):
 
     paths = await get_multiple_screenshots(symbol)
 
-    if paths:
+    if len(paths) > 0:
         analysis_text = await analyze_charts(paths, symbol)
 
         # Отправляем фото
@@ -122,28 +118,30 @@ async def handle_analysis(callback: types.CallbackQuery):
         try:
             await bot.send_message(
                 chat_id=callback.message.chat.id,
-                text=f"✅ **Отчет {symbol}:**\n\n{final_text[:3900]}",
+                text=f"✅ **Комплексный отчет {symbol}:**\n\n{final_text[:3900]}",
                 parse_mode="Markdown"
             )
         except:
             await bot.send_message(
                 chat_id=callback.message.chat.id,
-                text=f"✅ Отчет {symbol}:\n\n{final_text[:3900]}"
+                text=f"✅ Результат {symbol}:\n\n{final_text[:3900]}"
             )
 
         for p in paths:
-            if os.path.exists(p): os.remove(p)
+            os.remove(p)
+            await bot.send_message(chat_id=callback.message.chat.id, text="Какую пару посмотрим следующей?",
+            reply_markup=get_main_menu())
     else:
-        await callback.message.answer("❌ Ошибка при создании скриншотов.")
+        await callback.message.answer("❌ Не удалось получить графики.")
 
 
 @dp.callback_query(F.data == "stop_bot")
 async def handle_stop(callback: types.CallbackQuery):
-    await callback.message.edit_text("Бот остановлен. /start")
+    await callback.message.edit_text("Бот остановлен. Чтобы запустить снова, нажми /start")
 
 
 async def main():
-    print("🚀 Бот запущен в фоне с зумом!")
+    print("🚀 Бот с мульти-анализом запущен!")
     await dp.start_polling(bot)
 
 
