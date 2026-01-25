@@ -20,7 +20,7 @@ import config
 # 1. Загружаем секреты
 load_dotenv()
 
-# 2. Получаем ключи (имена должны совпадать с файлом .env)
+# 2. Получаем ключи (имена должны совпадать с файлом .env.backup)
 BOT_TOKEN = os.getenv("TELEGRAM_TOKEN")
 API_KEY = os.getenv("GEMINI_API_KEY")
 
