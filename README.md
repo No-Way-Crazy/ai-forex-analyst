@@ -3,7 +3,7 @@
 Analysis of major currency pair charts with TradingView using AI. The program operates via a bot in Telegram.
 
 ## Features
-* **Multi-Timeframe Analysis**: Analyzes 1h, 4h, and 1d charts for a comprehensive market view.
+* **Multi-Timeframe Analysis**: Analyzes 15min, 1h, 4h and 1D charts for a comprehensive market view.
 * **AI Powered**: Uses Google Gemini Pro Vision to interpret technical indicators and price action.
 * **Telegram Integration**: Get professional trading reports directly to your phone.
 
