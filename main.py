@@ -70,6 +70,7 @@ async def analyze_charts(image_paths, symbol):
         "2. ЗОНЫ: Найди ближайшие сильные уровни на 1D и 4H.\n"
         "3. РИСКИ: Учитывай день недели (выходные/пятница) и время сделки.\n"
         "4. ВЕРДИКТ: Дай точку входа (на 15м/1ч), SL и TP с учетом дневного запаса хода, расчет Risk/Reward.\n\n"
+        "5. ПРОГНОЗ: Опиши свои ожидания и виденье подальшей ситуации на рынке\n"
         "Отвечай на русском языке. Ключевые параметры выделяй жирным."
     )
 
@@ -127,10 +128,8 @@ async def handle_analysis(callback: types.CallbackQuery):
                 text=f"✅ Результат {symbol}:\n\n{final_text[:3900]}"
             )
 
-        for p in paths:
-            os.remove(p)
-            await bot.send_message(chat_id=callback.message.chat.id, text="Какую пару посмотрим следующей?",
-            reply_markup=get_main_menu())
+        for p in paths: os.remove(p)
+        await bot.send_message(chat_id=callback.message.chat.id, text="Какую пару посмотрим следующей?", reply_markup=get_main_menu())
     else:
         await callback.message.answer("❌ Не удалось получить графики.")
 
